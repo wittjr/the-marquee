@@ -14,7 +14,8 @@ enum BrowseState { loading, ready, error }
 
 /// Backs the Movies browse page. Loads movie releases starting four weeks
 /// before today and extends into the future one month at a time, deduping and
-/// hiding anything the user has ignored.
+/// hiding anything the user has ignored, already watched, or that is a
+/// re-release of an older movie.
 class BrowseController extends ChangeNotifier {
   final TmdbApi _tmdb;
   final TraktApi _trakt;
@@ -156,6 +157,7 @@ class BrowseController extends ChangeNotifier {
             _watchedTmdbIds.contains(id)) {
           continue;
         }
+        if (_isReRelease(movie)) continue;
         if (!_passesObscureFilter(movie)) continue;
         movie.onWatchlist = _watchlistTmdbIds.contains(id);
         _seenIds.add(id);
@@ -171,6 +173,16 @@ class BrowseController extends ChangeNotifier {
       _loadingMore = false;
       notifyListeners();
     }
+  }
+
+  /// TMDB's release_date filter matches any US theatrical/limited date,
+  /// including anniversary runs and revivals, but each result still carries
+  /// the film's own (original) release date. Anything whose own date falls
+  /// before the first browse window is one of those re-releases, so hide it.
+  bool _isReRelease(MediaItem movie) {
+    final date = movie.releaseDate;
+    if (date == null) return false;
+    return date.isBefore(_startDate);
   }
 
   /// "Hide obscure" is client-side so it only affects already-released movies;
