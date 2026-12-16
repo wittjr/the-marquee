@@ -12,8 +12,8 @@ import 'auth_controller.dart';
 
 enum BrowseState { loading, ready, error }
 
-/// Backs the Movies browse page. Loads movie releases starting four weeks
-/// before today and extends into the future one month at a time, deduping and
+/// Backs the Movies browse page. Loads movie releases starting the second
+/// Monday before today and extends into the future one month at a time, deduping and
 /// hiding anything the user has ignored, already watched, or that is a
 /// re-release of an older movie.
 class BrowseController extends ChangeNotifier {
@@ -73,11 +73,16 @@ class BrowseController extends ChangeNotifier {
   bool isBusy(MediaItem item) =>
       item.ids.tmdb != null && _busyIds.contains(item.ids.tmdb);
 
-  /// Window start: 4 weeks before today, normalized to midnight.
+  /// Window start: the second Monday before today, at midnight. Today itself
+  /// never counts, so on a Tuesday this is eight days back and on a Monday it
+  /// is fourteen days back. Built from calendar fields rather than by
+  /// subtracting Durations so a daylight-saving change can't shift the day.
   DateTime get _startDate {
     final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day)
-        .subtract(const Duration(days: 28));
+    // Days back to the most recent Monday strictly before today (1..7).
+    final sinceMonday = (now.weekday - DateTime.monday) % 7;
+    final toLastMonday = sinceMonday == 0 ? 7 : sinceMonday;
+    return DateTime(now.year, now.month, now.day - toLastMonday - 7);
   }
 
   Future<void> init() async {
