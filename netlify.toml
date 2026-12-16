@@ -1,8 +1,9 @@
 # Netlify configuration for The Marquee (Flutter web + OAuth proxy function).
 #
 # Two ways to deploy:
-#   1. CLI (build locally, no Flutter in CI):
-#        flutter build web --release --dart-define-from-file=config/web.json
+#   1. CLI (build locally, no Flutter in CI): ./scripts/deploy.sh, which reads
+#      TRAKT_ID from Netlify and runs
+#        flutter build web --release --dart-define=TRAKT_ID=$TRAKT_ID
 #        netlify deploy --prod
 #      (uses `publish` + `functions` below; the `command` is skipped)
 #

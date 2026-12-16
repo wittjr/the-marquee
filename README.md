@@ -97,10 +97,10 @@ token exchange goes straight to Trakt (fine on your machine).
 
 ## Deploying to Netlify (with serverless proxies)
 
-For a hosted build, **no secrets ship in the JS**. The production config
-(`config/web.json`) contains only the public Trakt client id, and the
-token-bearing calls route through two Netlify functions that hold the secrets in
-env vars:
+For a hosted build, **no secrets ship in the JS**. The build reads only the
+public Trakt client id, straight from Netlify's `TRAKT_ID` env var (not a
+local file), and the token-bearing calls route through two Netlify functions
+that hold the secrets in env vars:
 
 - `netlify/functions/trakt-auth.mjs` — Trakt OAuth (token exchange / refresh /
   revoke), at `/.netlify/functions/trakt-auth`.
@@ -115,8 +115,6 @@ need no token.
 
 ```bash
 npm i -g netlify-cli && netlify login && netlify link
-
-cp config/web.example.json config/web.json   # fill in TRAKT_ID (public)
 
 netlify env:set TRAKT_ID <your-client-id>
 netlify env:set TRAKT_SECRET <your-client-secret>
@@ -135,9 +133,10 @@ https://<your-site>.netlify.app/auth.html
 ./scripts/deploy.sh
 ```
 
-(which runs `flutter build web --dart-define-from-file=config/web.json` then
-`netlify deploy --prod`). `netlify.toml` also supports git-based deploys —
-Netlify installs Flutter and builds, injecting only the public `TRAKT_ID`.
+(which reads `TRAKT_ID` from Netlify, runs `flutter build web
+--dart-define=TRAKT_ID=$TRAKT_ID`, then `netlify deploy --prod`).
+`netlify.toml` also supports git-based deploys — Netlify installs Flutter and
+builds, injecting only the public `TRAKT_ID` the same way.
 
 ## Tests
 

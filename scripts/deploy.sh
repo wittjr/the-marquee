@@ -3,9 +3,11 @@
 # Build the Flutter web app (without any secrets in the bundle) and deploy it to
 # Netlify along with the serverless OAuth + TMDB proxy functions.
 #
+# TRAKT_ID is read live from Netlify (not a local file), so the deployed
+# client id always matches whatever's set there — no stale-local-file drift.
+#
 # Prereqs (one-time):
 #   - npm i -g netlify-cli && netlify login && netlify link
-#   - config/web.json exists (cp config/web.example.json config/web.json; fill TRAKT_ID)
 #   - Netlify env vars set:
 #       netlify env:set TRAKT_ID <client-id>
 #       netlify env:set TRAKT_SECRET <client-secret>
@@ -15,14 +17,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ ! -f config/web.json ]; then
-  echo "error: config/web.json not found." >&2
-  echo "  cp config/web.example.json config/web.json   # then fill in TRAKT_ID" >&2
+TRAKT_ID=$(netlify env:get TRAKT_ID)
+if [ -z "$TRAKT_ID" ]; then
+  echo "error: TRAKT_ID not set in Netlify env vars." >&2
+  echo "  netlify env:set TRAKT_ID <your-client-id>" >&2
   exit 1
 fi
 
 echo "==> Building Flutter web (release, no bundled secrets)…"
-flutter build web --release --dart-define-from-file=config/web.json
+flutter build web --release --dart-define=TRAKT_ID="$TRAKT_ID"
 
 # --no-build: we already built locally; this skips the netlify.toml build
 # command (which is meant only for Netlify's CI, not your machine).
