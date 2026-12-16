@@ -10,7 +10,7 @@ import 'widgets/movie_detail_dialog.dart';
 import 'widgets/movie_filter_sheet.dart';
 
 /// The Movies segment of the Discover tab: browse upcoming and recent movie
-/// releases from TMDB (starting four weeks before today and extending into the
+/// releases from TMDB (starting the second Monday before today and extending into the
 /// future a month at a time), plus a search bar to find any movie to add to the
 /// watchlist.
 ///
